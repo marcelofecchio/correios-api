@@ -217,6 +217,12 @@ final readonly class Configuracao
         return $this->urlBase ?? $this->ambiente->urlBase();
     }
 
+    /** URL base da API AR Eletrônico: `urlBase` + `/areletronico-rs`, se informada, ou a do ambiente. */
+    public function urlArEletronico(): string
+    {
+        return $this->urlBase !== null ? $this->urlBase . '/areletronico-rs' : $this->ambiente->urlArEletronico();
+    }
+
     /**
      * Resolve um apelido (`sedex`) ou código (`03220`) para o código do serviço.
      *

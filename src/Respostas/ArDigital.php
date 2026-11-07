@@ -7,6 +7,7 @@ namespace MarceloFecchio\Correios\Respostas;
 use DateTimeImmutable;
 use MarceloFecchio\Correios\Excecoes\ErroApi;
 use MarceloFecchio\Correios\Utilitarios\Arquivo;
+use MarceloFecchio\Correios\Utilitarios\TipoArquivo;
 
 /**
  * Imagem do AR Digital de um objeto (`GET /srorastro/v1/ar-digital`, item `ArDigitalTO`).
@@ -20,14 +21,6 @@ use MarceloFecchio\Correios\Utilitarios\Arquivo;
  */
 final readonly class ArDigital extends Resposta
 {
-    private const array EXTENSOES = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/gif' => 'gif',
-        'image/tiff' => 'tif',
-        'application/pdf' => 'pdf',
-    ];
-
     /** @param array<mixed> $bruto */
     public function __construct(
         public string $codigoObjeto,
@@ -76,27 +69,13 @@ final readonly class ArDigital extends Resposta
     /** Tipo MIME: `contentType` da API ou, na falta dele, o identificado pelos primeiros bytes. */
     public function tipoMime(): string
     {
-        $informado = strtolower(trim(explode(';', (string) $this->contentType)[0]));
-        if (preg_match('#^[a-z]+/[a-z0-9.+-]+$#', $informado) === 1) {
-            return $informado === 'image/jpg' ? 'image/jpeg' : $informado;
-        }
-
-        $inicio = substr($this->conteudoBinario(), 0, 8);
-
-        return match (true) {
-            str_starts_with($inicio, "\xFF\xD8\xFF") => 'image/jpeg',
-            str_starts_with($inicio, "\x89PNG") => 'image/png',
-            str_starts_with($inicio, 'GIF8') => 'image/gif',
-            str_starts_with($inicio, "II*\x00"), str_starts_with($inicio, "MM\x00*") => 'image/tiff',
-            str_starts_with($inicio, '%PDF') => 'application/pdf',
-            default => 'application/octet-stream',
-        };
+        return TipoArquivo::mime($this->conteudoBinario(), $this->contentType);
     }
 
     /** Extensão de arquivo sugerida pelo tipo (`jpg`, `png`, `gif`, `tif`, `pdf` ou `bin`). */
     public function extensao(): string
     {
-        return self::EXTENSOES[$this->tipoMime()] ?? 'bin';
+        return TipoArquivo::extensao($this->tipoMime());
     }
 
     /** `data:` URI para exibir a imagem direto em HTML (`<img src="...">`). */

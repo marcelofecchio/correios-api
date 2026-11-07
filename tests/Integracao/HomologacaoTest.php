@@ -218,6 +218,19 @@ it('10b consulta o AR Digital (o objeto de exemplo é de outro contrato: SRO-009
         ->and($ar?->codigoErro)->toBe('SRO-009');
 });
 
+it('10c consulta o AR Eletrônico com HTTP Basic (objetos de teste sem AR)', function (): void {
+    $arEletronico = correiosHomologacao()?->arEletronico();
+    $versao = $arEletronico?->versao();
+    $ar = $arEletronico?->consultar('DG049186226BR');
+    $formulario = $arEletronico?->formulario('DG049186226BR');
+
+    expect($versao)->toHaveKey('versao')
+        ->and($ar?->codigoObjeto)->toBe('DG049186226BR')
+        ->and($ar?->encontrado())->toBeFalse()
+        ->and($formulario?->disponivel())->toBeFalse()
+        ->and($formulario?->mensagem)->not->toBeNull();
+});
+
 it('11 tenta obter o rótulo linear 100x150 com observação e cancela', function (): void {
     $correios = correiosHomologacao();
     $token = tokenHomologacao();

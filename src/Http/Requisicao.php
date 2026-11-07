@@ -18,6 +18,7 @@ final readonly class Requisicao
      * @param string                                                $operacao    descrição usada nas mensagens de erro
      * @param list<int>                                             $sucesso     códigos HTTP considerados sucesso
      * @param array<int, string>                                    $dicas       texto extra na mensagem de erro, por código HTTP
+     * @param ?string                                               $urlBase     outra URL base, para APIs fora do gateway (null = host do ambiente)
      */
     public function __construct(
         public string $metodo,
@@ -28,6 +29,7 @@ final readonly class Requisicao
         public ?array $json = null,
         public array $sucesso = [200],
         public array $dicas = [],
+        public ?string $urlBase = null,
     ) {}
 
     /** Monta a query string repetindo os parâmetros de lista. Valores nulos e vazios são omitidos. */

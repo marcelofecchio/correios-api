@@ -35,6 +35,7 @@ final class Correios
     private ?Servicos\Rotulo $rotulo = null;
     private ?Servicos\Dce $dce = null;
     private ?Servicos\Rastro $rastro = null;
+    private ?Servicos\ArEletronico $arEletronico = null;
     private ?GeradorEtiquetas $etiquetas = null;
 
     /**
@@ -97,6 +98,12 @@ final class Correios
     public function rastro(): Servicos\Rastro
     {
         return $this->rastro ??= new Servicos\Rastro($this->configuracao, $this->http);
+    }
+
+    /** API AR Eletrônico (392): eventos e formulário do AR. Autentica com usuário e código de acesso, sem token. */
+    public function arEletronico(): Servicos\ArEletronico
+    {
+        return $this->arEletronico ??= new Servicos\ArEletronico($this->configuracao, $this->http);
     }
 
     /** Etiquetas em ZPL geradas pelo componente (sem chamada à API). */

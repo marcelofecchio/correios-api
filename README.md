@@ -360,6 +360,7 @@ objetos tipados. Cada resposta expõe `respostaBruta()` com o JSON original. Val
 | `rotulo()` | `solicitar($token, SolicitacaoRotulo): ReciboRotulo`, `baixar($token, $recibo): ArquivoRotulo`, `obter($token, SolicitacaoRotulo, $recibo = null): TentativaRotulo` |
 | `dce()` | `imprimirDace($token, SolicitacaoDace): Dace`, `atualizarDocumentoFiscal($token, $codigoObjeto, $chave, $numeroNota)` |
 | `rastro()` | `rastrear($token, $codigo)` (todos os eventos), `rastrearVarios($token, [...])` (até 50, último evento), `arDigital($token, $codigo)`, `arDigitalVarios($token, [...])` (até 10) |
+| `arEletronico()` | **sem token:** `consultar($codigo)`, `consultarVarios([...])` (até 50), `formulario($codigo)`, `formularios([...])`, `versao()` |
 | `etiquetas()` | ZPL sem chamada à API — ver [Etiquetas](#etiquetas) |
 
 Exemplos executáveis de cada módulo em [`exemplos/`](exemplos) (credenciais por variáveis de ambiente).
@@ -421,8 +422,37 @@ if ($ar->disponivel()) {
 
 O tipo vem do `contentType` da API ou, sem ele, dos primeiros bytes da imagem (`tipoMime()`). O Base64 não vai para
 o log nem para `respostaBruta()`. Só se aplica ao AR Digital: o AR convencional (`001`) e o AR Eletrônico (`021`) não
-têm imagem nesta API, e os dados do recebedor desses dois ficam na API AR Eletrônico e no Sistema e-AR (fora do
-componente).
+têm imagem nesta API; o AR Eletrônico tem módulo próprio (abaixo).
+
+**AR Eletrônico (API 392):** eventos do aviso de recebimento, dados de quem recebeu e o formulário do AR em PDF, para
+objetos postados com AR Eletrônico (`EAR`, `CategoriaServicoAdicional::AvisoRecebimentoEletronico`). A API fica fora
+do gateway (`apps.correios.com.br/areletronico-rs`; `apphom` em homologação) e **não aceita o token**: autentica com
+HTTP Basic, usando o mesmo usuário e código de acesso da configuração. Por isso os métodos não recebem `$token`.
+
+```php
+$ar = $correios->arEletronico()->consultar($codigoObjeto);       // todos os eventos; consultarVarios(): até 50, último evento
+if ($ar->encontrado()) {
+    $situacao = $ar->ultimoEvento()?->situacao();                // SituacaoRastreamento::Entregue...
+    $recebimento = $ar->recebimento();                            // nomeRecebedor, documentoRecebedor, dataRecebimento
+    if ($ar->temImagem()) {
+        $ar->salvarImagem('/tmp/ar.' . TipoArquivo::extensao($ar->tipoMimeImagem()));
+    }
+} else {
+    $motivo = $ar->mensagem;                                      // ex.: "Objeto não encontrado na base de dados dos Correios"
+}
+
+$formulario = $correios->arEletronico()->formulario($codigoObjeto);
+if ($formulario->disponivel()) {
+    $formulario->salvar('/tmp/ar.pdf');                           // ou conteudoBinario() / conteudoBase64()
+}
+```
+
+- Os resultados vêm na ordem dos códigos pedidos, sem repetidos (a API devolve fora de ordem).
+- Objeto sem AR **não lança erro**: vem sem eventos e com `mensagem`. Pedir a imagem ou o PDF que não existe lança
+  `ErroApi`. Credencial errada ou serviço não liberado dá `ErroAutenticacao`.
+- Os dados do recebedor são **dados pessoais** (LGPD): guarde só o necessário para comprovar a entrega. No log, nome,
+  endereço, e-mail e documento de recebedor, remetente e destinatário são mascarados, e o Base64 é omitido.
+- `versao()` serve para conferir as credenciais e a disponibilidade do serviço.
 
 **DCe e DACE:** sem nota fiscal, crie a pré-postagem com os itens e `emiteDCe: true` e imprima a DACE:
 `TipoDace::Completa`/`Resumida` devolvem PDF (`conteudoBinario()`); `TipoDace::Termica` devolve texto para a
@@ -760,6 +790,10 @@ Pontos não testados, instáveis ou observados de forma diferente da especifica�
   objeto com AR Digital: a imagem em si não foi obtida. Os valores reais de `contentType` e `formato` não são
   conhecidos; por isso o tipo também é identificado pelos bytes. A lista de objetos vai em parâmetros repetidos
   (`objetos=A&objetos=B`), que a API aceitou tanto quanto a forma separada por vírgula.
+- **AR Eletrônico:** a especificação não traz a URL de homologação nem a autenticação; as duas foram confirmadas em
+  07/11/2026 (`apphom`, HTTP Basic). O contrato de teste não tem objeto com AR Eletrônico: eventos reais, imagem, PDF e
+  o formato das datas (`dataEvento`, `dataRecebimento`) não foram vistos. A API aceitou 1000 objetos por chamada em
+  homologação; o componente limita a 50 (`Servicos\ArEletronico::LIMITE_OBJETOS`).
 - **Rejeição 812 (contribuinte do ICMS):** a verificação começa em 02/11/2026 e a resposta da API ainda não foi
   observada; o componente reconhece a rejeição pelo texto. As dispensas do Ajuste SINIEF nº 35/2026 vão no adicional
   082 (Isento Doc Fiscal), que ainda não consta da especificação da API Pré-postagem (2.0.32) mas foi aceito em
@@ -769,8 +803,8 @@ Pontos não testados, instáveis ou observados de forma diferente da especifica�
   da nota localmente, porque a especificação permite; não se sabe se a produção mudou.
 - **Endpoints HTML** de declaração de conteúdo e AR falham no servidor de homologação e não fazem parte do componente.
 - **Fora do escopo desta versão:** Webhook, autenticação por contrato ou só por usuário, agências, faturas, faixas de
-  etiquetas, Pedido de Informação, serviços internacionais, lote de objetos simples, imagens de entrega (fotos de
-  baixa) e API AR Eletrônico.
+  etiquetas, Pedido de Informação, serviços internacionais, lote de objetos simples e imagens de entrega (fotos de
+  baixa).
 - **DataMatrix:** os campos `ServicosAdicionais` (`250000000000`), `ValorDeclarado`, telefone e `IDV` seguem o
   sistema antigo, sem o manual de etiquetas dos Correios; são configuráveis. A leitura por equipamento dos Correios
   não foi testada.

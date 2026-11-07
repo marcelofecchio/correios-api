@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \MarceloFecchio\Correios\Servicos\Rotulo rotulo()
  * @method static \MarceloFecchio\Correios\Servicos\Dce dce()
  * @method static \MarceloFecchio\Correios\Servicos\Rastro rastro()
+ * @method static \MarceloFecchio\Correios\Servicos\ArEletronico arEletronico()
  * @method static \MarceloFecchio\Correios\Etiquetas\GeradorEtiquetas etiquetas()
  *
  * @see \MarceloFecchio\Correios\Correios

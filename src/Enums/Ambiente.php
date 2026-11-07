@@ -21,6 +21,18 @@ enum Ambiente: string
         };
     }
 
+    /**
+     * URL base da API AR Eletrônico (392), que fica fora do gateway `api.correios.com.br`. A especificação traz só a de
+     * produção; a de homologação (`apphom`) foi confirmada em 07/11/2026.
+     */
+    public function urlArEletronico(): string
+    {
+        return match ($this) {
+            self::Homologacao => 'https://apphom.correios.com.br/areletronico-rs',
+            self::Producao => 'https://apps.correios.com.br/areletronico-rs',
+        };
+    }
+
     /** Portal CWS onde se gera o código de acesso. */
     public function urlPortal(): string
     {

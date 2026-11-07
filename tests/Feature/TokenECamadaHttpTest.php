@@ -18,23 +18,6 @@ use MarceloFecchio\Correios\Excecoes\ErroLimiteRequisicoes;
 use MarceloFecchio\Correios\Excecoes\ErroPrePostagemPendente;
 use MarceloFecchio\Correios\Excecoes\ErroRotuloEmGeracao;
 use MarceloFecchio\Correios\Excecoes\ErroValidacao;
-use Psr\Log\AbstractLogger;
-
-final class LoggerMemoria extends AbstractLogger
-{
-    /** @var list<array{nivel: mixed, mensagem: string, contexto: array<mixed>}> */
-    public array $registros = [];
-
-    public function log($level, string|Stringable $message, array $context = []): void
-    {
-        $this->registros[] = ['nivel' => $level, 'mensagem' => (string) $message, 'contexto' => $context];
-    }
-
-    public function tudo(): string
-    {
-        return (string) json_encode($this->registros, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    }
-}
 
 describe('Token', function (): void {
     it('gera o token com Basic usuario:codigoAcesso e corpo {"numero": cartão}, aceitando HTTP 201', function (): void {

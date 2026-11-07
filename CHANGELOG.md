@@ -5,6 +5,28 @@ e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Adicionado
+
+- API **AR Eletrônico (392)** (`doc/referencia/correios-15-ar-eletronico-api.md`): `$correios->arEletronico()` com
+  `consultar($codigo, $resultado)`, `consultarVarios([...], $resultado)` (até 50; `ResultadoRastreamento` escolhe
+  todos os eventos, o primeiro ou o último), `formulario($codigo)`, `formularios([...])` e `versao()`. Não usa o token:
+  autentica com HTTP Basic (usuário e código de acesso da configuração), em `apps.correios.com.br/areletronico-rs`
+  (`apphom` em homologação), como observado em 07/11/2026.
+- `Respostas\ArEletronico` (eventos, `mensagem`, `tipo`, `encontrado()`, `ultimoEvento()`, `recebimento()`, imagem com
+  `temImagem()`, `imagemBinario()`, `tipoMimeImagem()` e `salvarImagem()`), `Respostas\EventoArEletronico` (com
+  `situacao()` pelo catálogo do SRO e os dados do recebedor) e `Respostas\FormularioAr` (PDF com `disponivel()`,
+  `conteudoBinario()`, `conteudoBase64()`, `tamanhoBytes()` e `salvar()`).
+- `Ambiente::urlArEletronico()`, `Configuracao::urlArEletronico()` (com `urlBase`, vira `urlBase/areletronico-rs`) e
+  `Utilitarios\TipoArquivo` (tipo MIME e extensão pelos primeiros bytes, também usado pelo AR Digital).
+- Exemplo `exemplos/18-ar-eletronico.php` e teste de integração 10c.
+
+### Alterado
+
+- O log mascara campos de pessoa "achatados" (`nomeRecebedor`, `logradouroDestinatario`, `emailDestinatario`...), a
+  `matricula` do empregado e omite o Base64 de `pdfBase64`.
+- Em 401 e 403, a mensagem de `ErroAutenticacao` usa só a dica da operação, quando houver, sem o texto padrão sobre o
+  token.
+
 ## [0.6.0] - 2026-11-02
 
 Imagem do AR Digital pela API Rastro e adicional Isento Doc Fiscal (082) para remessas dispensadas da DC-e.

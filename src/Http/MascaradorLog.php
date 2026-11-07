@@ -12,7 +12,10 @@ namespace MarceloFecchio\Correios\Http;
  * - dados pessoais: dentro de `remetente`, `destinatario`, `recebedor` e `entregadorExterno` só ficam CEP, cidade,
  *   UF, país e região (nome, endereço, telefones e e-mail viram `***`); e-mail, telefones, coordenadas, comentários e
  *   observações do destinatário viram `***` em qualquer lugar;
- * - conteúdo Base64 de rótulos, DACE (`dados`) e AR Digital (`imagemBase64`): omitido, fica só o tamanho.
+ * - campos achatados de pessoa (`nomeRecebedor`, `logradouroDestinatario`, `emailDestinatario`...): mesmo critério,
+ *   só ficam CEP, cidade, UF e país;
+ * - conteúdo Base64 de rótulos, DACE (`dados`), AR Digital e AR Eletrônico (`imagemBase64`, `pdfBase64`): omitido,
+ *   fica só o tamanho.
  *
  * @internal
  */
@@ -20,9 +23,9 @@ final class MascaradorLog
 {
     private const array CHAVES_SEGREDO = ['token', 'codigoacesso', 'codigo_acesso', 'senha', 'password', 'authorization'];
     private const array CHAVES_DOCUMENTO = ['cpfcnpj', 'cpf', 'cnpj', 'documento', 'numeroexternocliente', 'usuario'];
-    private const array CHAVES_CONTEUDO = ['dados', 'imagembase64'];
+    private const array CHAVES_CONTEUDO = ['dados', 'imagembase64', 'pdfbase64'];
     private const array CHAVES_PESSOA = ['remetente', 'destinatario', 'recebedor', 'entregadorexterno'];
-    private const array CHAVES_PESSOAIS = ['email', 'telefone', 'celular', 'dddtelefone', 'dddcelular', 'telefones', 'latitude', 'longitude', 'comentario', 'obs', 'entregador', 'carteiro'];
+    private const array CHAVES_PESSOAIS = ['email', 'telefone', 'celular', 'dddtelefone', 'dddcelular', 'telefones', 'latitude', 'longitude', 'comentario', 'obs', 'entregador', 'carteiro', 'matricula'];
     private const array CHAVES_LOCALIDADE = ['cep', 'cidade', 'uf', 'pais', 'regiao'];
 
     private function __construct() {}
@@ -51,6 +54,7 @@ final class MascaradorLog
                 in_array($nome, self::CHAVES_SEGREDO, true) => '***',
                 in_array($nome, self::CHAVES_PESSOAIS, true) && $valor !== null => '***',
                 in_array($nome, self::CHAVES_PESSOA, true) && is_array($valor) => self::array($valor, true),
+                self::campoDePessoa($nome) && is_scalar($valor) => '***',
                 in_array($nome, self::CHAVES_CONTEUDO, true) && is_string($valor) => sprintf('[omitido: %d caracteres]', strlen($valor)),
                 in_array($nome, self::CHAVES_DOCUMENTO, true) && is_scalar($valor) => self::documento((string) $valor),
                 is_array($valor) => self::array($valor, $pessoa),
@@ -61,6 +65,12 @@ final class MascaradorLog
         }
 
         return $resultado;
+    }
+
+    /** Campo achatado de pessoa (`nomeRecebedor`, `bairroRemetente`...), exceto CEP, cidade, UF e país. */
+    private static function campoDePessoa(string $nome): bool
+    {
+        return preg_match('/^(?!cep|cidade|uf|pais|regiao)[a-z]+(remetente|destinatario|recebedor)$/', $nome) === 1;
     }
 
     /** Mascara sequências de 11 ou 14 dígitos (CPF/CNPJ) em textos e URLs. */

@@ -147,6 +147,23 @@ function arquivoDoc(string $caminho): string
     return dirname(__DIR__) . '/doc/' . $caminho;
 }
 
+/** Logger PSR-3 em memória, para conferir o que o componente registra. */
+final class LoggerMemoria extends Psr\Log\AbstractLogger
+{
+    /** @var list<array{nivel: mixed, mensagem: string, contexto: array<mixed>}> */
+    public array $registros = [];
+
+    public function log($level, string|Stringable $message, array $context = []): void
+    {
+        $this->registros[] = ['nivel' => $level, 'mensagem' => (string) $message, 'contexto' => $context];
+    }
+
+    public function tudo(): string
+    {
+        return (string) json_encode($this->registros, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+}
+
 /**
  * Compara o ZPL com o snapshot em tests/Fixtures/zpl. Com ATUALIZAR_SNAPSHOTS=1, grava o snapshot.
  */

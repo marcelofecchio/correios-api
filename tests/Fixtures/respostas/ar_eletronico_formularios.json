@@ -1,0 +1,14 @@
+[
+    {
+        "objeto": "AK039775832BR",
+        "mensagem": "Erro na consulta às informações do formulário e-AR."
+    },
+    {
+        "objeto": "AB043180865BR",
+        "pdfBase64": "JVBERi0xLjQKJSBmb3JtdWxhcmlvIGZpY3RpY2lvIGRlIEFSCiUlRU9GCg=="
+    },
+    {
+        "objeto": "DG049186226BR",
+        "mensagem": "Objeto não encontrado na base de dados dos Correios"
+    }
+]

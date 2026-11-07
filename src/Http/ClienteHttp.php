@@ -66,7 +66,7 @@ final class ClienteHttp
 
     public function enviar(Requisicao $requisicao): RespostaHttp
     {
-        $url = $this->configuracao->urlApi() . $requisicao->caminho;
+        $url = ($requisicao->urlBase ?? $this->configuracao->urlApi()) . $requisicao->caminho;
         $query = $requisicao->queryString();
         if ($query !== '') {
             $url .= '?' . $query;

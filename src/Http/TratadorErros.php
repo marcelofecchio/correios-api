@@ -71,9 +71,11 @@ final class TratadorErros
                 $bruto,
             ),
             $resposta->status === 401, $resposta->status === 403 => new ErroAutenticacao(
-                $texto . ($resposta->status === 401
-                    ? ' Verifique as credenciais ou gere um novo token.'
-                    : ' Verifique se a API está liberada no cartão de postagem (lista "apis" do token).'),
+                $texto . match (true) {
+                    isset($requisicao->dicas[$resposta->status]) => '',
+                    $resposta->status === 401 => ' Verifique as credenciais ou gere um novo token.',
+                    default => ' Verifique se a API está liberada no cartão de postagem (lista "apis" do token).',
+                },
                 $resposta->status,
                 $mensagens,
                 $codigo,
