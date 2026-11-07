@@ -5,6 +5,10 @@ e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [0.7.0] - 2026-11-07
+
+API AR Eletrônico (392): eventos do aviso de recebimento, dados de quem recebeu e formulário do AR em PDF.
+
 ### Adicionado
 
 - API **AR Eletrônico (392)** (`doc/referencia/correios-15-ar-eletronico-api.md`): `$correios->arEletronico()` com
@@ -185,7 +189,8 @@ Primeira versão.
 - **Template de postagem:** o campo cidade/UF do destinatário foi movido de x=200 para x=212 para não encostar no CEP
   em 300 dpi (conferido no Labelary).
 
-[Não lançado]: https://github.com/marcelofecchio/correios-api/compare/v0.6.0...HEAD
+[Não lançado]: https://github.com/marcelofecchio/correios-api/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/marcelofecchio/correios-api/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/marcelofecchio/correios-api/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/marcelofecchio/correios-api/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/marcelofecchio/correios-api/compare/v0.3.0...v0.4.0
