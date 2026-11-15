@@ -185,3 +185,4 @@ PPN-145-5: Operação não realizada! A pré-postagem está com o status Cancela
 8. **Codificação do caminho:** por segurança, aplique *URL encoding* no `id` e no código do objeto ao montar a URL.
 9. **Logística reversa:** para apenas prorrogar a validade de uma autorização de postagem reversa, não cancele — use `PATCH /v1/prepostagens/{id}/logisticareversa` (não documentado nesta coleção).
 10. **Ambientes:** mantenha a URL base configurável (homologação × produção); ids e códigos de um ambiente não valem no outro.
+11. **Coleta:** a especificação não diz se cancelar uma pré-postagem criada com `solicitarColeta: "S"` também cancela a coleta agendada (`nuColeta`). Ainda não testado. No rastreamento, os eventos `CO-9`/`CO-10` indicam coleta cancelada. Ver `../comunicados/2026-10-coleta-ppn-desativacao-scol.md`.

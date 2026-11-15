@@ -11,6 +11,12 @@
 > "ISENTO_DOC_FISCAL"` e `nomeServicoAdicional: "Isento Doc Fiscal"`. Sem itens, a API responde **HTTP 400**
 > `PPN-347: É obrigatório informar Declaração de Conteúdo.`, inclusive com o 082 e com só a `chaveNFe`.
 
+> ℹ **Coleta (comunicado de 29/10/2026):** a coleta de um objeto, inclusive na logística reversa domiciliária,
+> passa a ser pedida na própria pré-postagem com `solicitarColeta: "S"`. O SCOL será desativado em fevereiro de
+> 2027. Na resposta, `solicitarColeta` = `E` indica que a pré-postagem foi criada, mas a chamada à API de coleta
+> falhou (ver `nuColeta` e `retornoIntegracao`). Ainda não testado em homologação. Análise em
+> `../comunicados/2026-10-coleta-ppn-desativacao-scol.md`.
+
 ## 0. Resumo rápido
 
 | | |

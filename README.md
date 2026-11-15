@@ -802,6 +802,10 @@ Pontos não testados, instáveis ou observados de forma diferente da especifica�
   de conteúdo (`PPN-347`), mesmo com chave de NF-e ou com o 082. O componente ainda aceita só a chave ou só o número
   da nota localmente, porque a especificação permite; não se sabe se a produção mudou.
 - **Endpoints HTML** de declaração de conteúdo e AR falham no servidor de homologação e não fazem parte do componente.
+- **Coleta:** o componente ainda não envia `solicitarColeta` na pré-postagem nem devolve `nuColeta`. Por isso a
+  logística reversa feita pelo componente é só **em agência**. A coleta avulsa fica na API Coleta Interativa Externo
+  (575), que está fora do escopo. Os Correios desativam o SCOL em fevereiro de 2027
+  ([comunicado](doc/comunicados/2026-10-coleta-ppn-desativacao-scol.md)).
 - **Fora do escopo desta versão:** Webhook, autenticação por contrato ou só por usuário, agências, faturas, faixas de
   etiquetas, Pedido de Informação, serviços internacionais, lote de objetos simples e imagens de entrega (fotos de
   baixa).
