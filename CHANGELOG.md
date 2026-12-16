@@ -5,6 +5,10 @@ e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+## [0.8.0] - 2026-12-16
+
+API SRO Interatividade (93): suspensão de entrega de objeto postado e consulta dos eventos do SRO que a admitem.
+
 ### Adicionado
 
 - API **SRO Interatividade (93)** (`doc/referencia/correios-16-srointeratividade-api.md`):
@@ -205,7 +209,8 @@ Primeira versão.
 - **Template de postagem:** o campo cidade/UF do destinatário foi movido de x=200 para x=212 para não encostar no CEP
   em 300 dpi (conferido no Labelary).
 
-[Não lançado]: https://github.com/marcelofecchio/correios-api/compare/v0.7.0...HEAD
+[Não lançado]: https://github.com/marcelofecchio/correios-api/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/marcelofecchio/correios-api/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/marcelofecchio/correios-api/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/marcelofecchio/correios-api/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/marcelofecchio/correios-api/compare/v0.4.0...v0.5.0
