@@ -11,7 +11,8 @@ declare(strict_types=1);
  * CORREIOS_HOM_ADICIONAL_VD_SEDEX (019).
  *
  * Seguem a ordem das pastas da coleção do Postman e geram UM token por execução.
- * Não incluem `.../postada` (exige objeto postado) nem os endpoints HTML instáveis.
+ * Não incluem `.../postada` (exige objeto postado), a suspensão de entrega (não há como desfazer) nem os endpoints
+ * HTML instáveis.
  *
  * Os testes 04b e 11 gravam em `build/homologacao/` o que só a API real responde: os adicionais de cada serviço com
  * a categoria identificada (códigos de mão própria e artigos perigosos) e o rótulo PDF em layout linear com
@@ -33,7 +34,9 @@ use MarceloFecchio\Correios\Enums\Ambiente;
 use MarceloFecchio\Correios\Enums\FormatoObjeto;
 use MarceloFecchio\Correios\Enums\LayoutImpressao;
 use MarceloFecchio\Correios\Enums\StatusPrePostagem;
+use MarceloFecchio\Correios\Excecoes\ErroAutenticacao;
 use MarceloFecchio\Correios\Excecoes\ErroPrePostagemPendente;
+use MarceloFecchio\Correios\Servicos\SroInteratividade;
 use MarceloFecchio\Correios\Token;
 
 function variavelHomologacao(string $nome, ?string $padrao = null): ?string
@@ -229,6 +232,24 @@ it('10c consulta o AR Eletrônico com HTTP Basic (objetos de teste sem AR)', fun
         ->and($ar?->encontrado())->toBeFalse()
         ->and($formulario?->disponivel())->toBeFalse()
         ->and($formulario?->mensagem)->not->toBeNull();
+});
+
+it('10d consulta os eventos da SRO Interatividade (sem suspender: não há como desfazer)', function (): void {
+    $token = tokenHomologacao();
+    $sro = correiosHomologacao()?->sroInteratividade();
+
+    if (!$token->permiteApi(SroInteratividade::API)) {
+        // Observado em 16/12/2026: o cartão de teste não tem a API 93 e o gateway responde 403 GTW-012
+        expect(fn() => $sro?->eventos($token))->toThrow(ErroAutenticacao::class, 'GTW-012');
+
+        return;
+    }
+
+    $eventos = $sro?->eventos($token) ?? [];
+    $entrega = $sro?->evento($token, 'BDE', 1);
+
+    expect($eventos)->not->toBeEmpty()
+        ->and($entrega?->chave())->toBe('BDE-1');
 });
 
 it('11 tenta obter o rótulo linear 100x150 com observação e cancela', function (): void {

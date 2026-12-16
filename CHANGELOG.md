@@ -5,6 +5,22 @@ e o projeto usa [versionamento semântico](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Adicionado
+
+- API **SRO Interatividade (93)** (`doc/referencia/correios-16-srointeratividade-api.md`):
+  `$correios->sroInteratividade()` com `suspenderEntrega($token, $codigo)` (suspensão de entrega de objeto postado,
+  `POST /srointeratividade/v1/suspensao/{codigoObjeto}`), `suspenderEntregaInterna(...)` (endpoint dos sistemas
+  internos, com unidade SRO e idCorreios), `eventos($token)` e `evento($token, $codigo, $status)`.
+- `Respostas\SuspensaoEntrega` (`codigoObjeto`, `statusHttp`, `mensagens`) e `Respostas\EventoSro` (`codigo`,
+  `status`, `descricao`, `permiteSuspensao`, `chave()` e `situacao()` pelo catálogo de eventos).
+- `Servicos\SroInteratividade::API` (93), para conferir com `$token->permiteApi()`. Em 403, `ErroAutenticacao` traz a
+  dica sobre a API 93 (em homologação, 16/12/2026, o cartão de teste não a tem: `GTW-012`).
+- Exemplo `exemplos/19-suspender-entrega.php` (só suspende com `--suspender`) e teste de integração 10d (só consulta).
+
+### Alterado
+
+- O log mascara o `idCorreios` (ficam os 2 últimos caracteres).
+
 ## [0.7.0] - 2026-11-07
 
 API AR Eletrônico (392): eventos do aviso de recebimento, dados de quem recebeu e formulário do AR em PDF.

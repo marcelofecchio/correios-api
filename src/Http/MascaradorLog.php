@@ -8,7 +8,7 @@ namespace MarceloFecchio\Correios\Http;
  * Remove dados sensíveis antes de registrar requisições e respostas no log.
  *
  * - token e credenciais: substituídos por `***`;
- * - CPF/CNPJ e documentos: só os 2 últimos dígitos ficam visíveis;
+ * - CPF/CNPJ, documentos e `idCorreios`: só os 2 últimos caracteres ficam visíveis;
  * - dados pessoais: dentro de `remetente`, `destinatario`, `recebedor` e `entregadorExterno` só ficam CEP, cidade,
  *   UF, país e região (nome, endereço, telefones e e-mail viram `***`); e-mail, telefones, coordenadas, comentários e
  *   observações do destinatário viram `***` em qualquer lugar;
@@ -22,7 +22,7 @@ namespace MarceloFecchio\Correios\Http;
 final class MascaradorLog
 {
     private const array CHAVES_SEGREDO = ['token', 'codigoacesso', 'codigo_acesso', 'senha', 'password', 'authorization'];
-    private const array CHAVES_DOCUMENTO = ['cpfcnpj', 'cpf', 'cnpj', 'documento', 'numeroexternocliente', 'usuario'];
+    private const array CHAVES_DOCUMENTO = ['cpfcnpj', 'cpf', 'cnpj', 'documento', 'numeroexternocliente', 'usuario', 'idcorreios'];
     private const array CHAVES_CONTEUDO = ['dados', 'imagembase64', 'pdfbase64'];
     private const array CHAVES_PESSOA = ['remetente', 'destinatario', 'recebedor', 'entregadorexterno'];
     private const array CHAVES_PESSOAIS = ['email', 'telefone', 'celular', 'dddtelefone', 'dddcelular', 'telefones', 'latitude', 'longitude', 'comentario', 'obs', 'entregador', 'carteiro', 'matricula'];

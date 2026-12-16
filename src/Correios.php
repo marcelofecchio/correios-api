@@ -36,6 +36,7 @@ final class Correios
     private ?Servicos\Dce $dce = null;
     private ?Servicos\Rastro $rastro = null;
     private ?Servicos\ArEletronico $arEletronico = null;
+    private ?Servicos\SroInteratividade $sroInteratividade = null;
     private ?GeradorEtiquetas $etiquetas = null;
 
     /**
@@ -104,6 +105,12 @@ final class Correios
     public function arEletronico(): Servicos\ArEletronico
     {
         return $this->arEletronico ??= new Servicos\ArEletronico($this->configuracao, $this->http);
+    }
+
+    /** API SRO Interatividade (93): suspensão de entrega de objeto postado e eventos do SRO que a admitem. */
+    public function sroInteratividade(): Servicos\SroInteratividade
+    {
+        return $this->sroInteratividade ??= new Servicos\SroInteratividade($this->configuracao, $this->http);
     }
 
     /** Etiquetas em ZPL geradas pelo componente (sem chamada à API). */

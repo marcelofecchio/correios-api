@@ -361,6 +361,7 @@ objetos tipados. Cada resposta expõe `respostaBruta()` com o JSON original. Val
 | `dce()` | `imprimirDace($token, SolicitacaoDace): Dace`, `atualizarDocumentoFiscal($token, $codigoObjeto, $chave, $numeroNota)` |
 | `rastro()` | `rastrear($token, $codigo)` (todos os eventos), `rastrearVarios($token, [...])` (até 50, último evento), `arDigital($token, $codigo)`, `arDigitalVarios($token, [...])` (até 10) |
 | `arEletronico()` | **sem token:** `consultar($codigo)`, `consultarVarios([...])` (até 50), `formulario($codigo)`, `formularios([...])`, `versao()` |
+| `sroInteratividade()` | `suspenderEntrega($token, $codigo)`, `suspenderEntregaInterna(...)` (sistemas internos), `eventos($token)`, `evento($token, 'BDE', 1)` |
 | `etiquetas()` | ZPL sem chamada à API — ver [Etiquetas](#etiquetas) |
 
 Exemplos executáveis de cada módulo em [`exemplos/`](exemplos) (credenciais por variáveis de ambiente).
@@ -453,6 +454,37 @@ if ($formulario->disponivel()) {
 - Os dados do recebedor são **dados pessoais** (LGPD): guarde só o necessário para comprovar a entrega. No log, nome,
   endereço, e-mail e documento de recebedor, remetente e destinatário são mascarados, e o Base64 é omitido.
 - `versao()` serve para conferir as credenciais e a disponibilidade do serviço.
+
+**Suspensão de entrega (SRO Interatividade, API 93):** pede que os Correios suspendam a entrega de um objeto **já
+postado**. A API é restrita: o id 93 precisa estar na lista `apis` do token, senão o gateway responde 403 `GTW-012`
+(`ErroAutenticacao`). **Não há como desfazer a suspensão pela API:** peça confirmação a quem enviou antes de chamar e
+não teste em produção com objeto real.
+
+```php
+use MarceloFecchio\Correios\Servicos\SroInteratividade;
+
+if (!$token->permiteApi(SroInteratividade::API)) {
+    // peça aos Correios a liberação da API 93 no cartão
+}
+
+$sro = $correios->sroInteratividade();
+$ultimo = $correios->rastro()->rastrear($token, $codigoObjeto)->ultimoEvento();
+$evento = $sro->evento($token, $ultimo->codigo, $ultimo->tipo);   // aceita o tipo "01" da API Rastro
+if ($evento->permiteSuspensao) {                                   // permiteBloqueio = S
+    $suspensao = $sro->suspenderEntrega($token, $codigoObjeto);    // HTTP 201, sem corpo
+}
+
+$quePermitem = array_filter($sro->eventos($token), fn($e) => $e->permiteSuspensao === true);
+```
+
+- O aceite registra só a **solicitação**. Acompanhe pelo rastreamento: `BLQ-1`, `BLQ-5`, `BLQ-11`, `BLQ-21` e
+  `BLQ-22` (solicitação recebida), `BLQ-51` (entrega suspensa), `BLQ-54` (será reencaminhado), `BLQ-61` (desbloqueado).
+- O componente não repete o pedido. Em `ErroConexao`, consulte o rastreamento antes de tentar de novo.
+- `EventoSro` traz `codigo`, `status`, `descricao`, `permiteSuspensao` (`null` se a API não informar), `chave()`
+  (`BLQ-51`) e `situacao()` pelo catálogo de eventos.
+- `suspenderEntregaInterna($token, $codigo, $unidade, $idCorreios, $tipo = 1, $idAtendimento = null)` é o endpoint
+  dos **sistemas internos dos Correios** (unidade SRO com 8 dígitos e idCorreios do usuário logado); clientes com
+  contrato usam `suspenderEntrega()`. A especificação não lista os valores de `tipo`. O `idCorreios` é mascarado no log.
 
 **DCe e DACE:** sem nota fiscal, crie a pré-postagem com os itens e `emiteDCe: true` e imprima a DACE:
 `TipoDace::Completa`/`Resumida` devolvem PDF (`conteudoBinario()`); `TipoDace::Termica` devolve texto para a
@@ -755,7 +787,7 @@ try {
 Mensagens não incluem token, código de acesso nem senha.
 
 **Log (PSR-3):** cada chamada gera dois registros em DEBUG (requisição e resposta, com método, URL, status e
-duração) e um em ERROR na falha de conexão. O corpo vai mascarado: token, Basic Auth e CPF/CNPJ; nome, endereço
+duração) e um em ERROR na falha de conexão. O corpo vai mascarado: token, Basic Auth, CPF/CNPJ e `idCorreios`; nome, endereço
 (menos CEP, cidade e UF), telefones e e-mail de remetente, destinatário e recebedor; coordenadas e comentários da
 entrega; o Base64 de rótulos e DACE é omitido. Para não gravar corpo nenhum, use `logarCorpo: false` na
 `Configuracao` (`'log_corpo' => false` no array, `CORREIOS_LOG_CORPO=false` no Laravel).
@@ -794,6 +826,11 @@ Pontos não testados, instáveis ou observados de forma diferente da especifica�
   07/11/2026 (`apphom`, HTTP Basic). O contrato de teste não tem objeto com AR Eletrônico: eventos reais, imagem, PDF e
   o formato das datas (`dataEvento`, `dataRecebimento`) não foram vistos. A API aceitou 1000 objetos por chamada em
   homologação; o componente limita a 50 (`Servicos\ArEletronico::LIMITE_OBJETOS`).
+- **SRO Interatividade (suspensão de entrega):** o cartão de teste não tem a API 93, e a homologação respondeu 403
+  `GTW-012` em 16/12/2026 a todos os endpoints (inclusive à especificação). Nenhuma resposta de sucesso foi vista:
+  o formato real dos eventos, o corpo do 201 e as mensagens de recusa são os da especificação, não observados. A
+  suspensão não tem cancelamento pela API e não entra nos testes de integração. A especificação não traz prazo,
+  custo, condições nem a lista de valores de `tipo` da suspensão interna.
 - **Rejeição 812 (contribuinte do ICMS):** a verificação começa em 02/11/2026 e a resposta da API ainda não foi
   observada; o componente reconhece a rejeição pelo texto. As dispensas do Ajuste SINIEF nº 35/2026 vão no adicional
   082 (Isento Doc Fiscal), que ainda não consta da especificação da API Pré-postagem (2.0.32) mas foi aceito em
@@ -849,8 +886,8 @@ export CORREIOS_HOM_USUARIO=<CNPJ> CORREIOS_HOM_CODIGO_ACESSO=... CORREIOS_HOM_C
 vendor/bin/pest --group=integracao
 ```
 
-Os testes geram **um** token por execução, criam e cancelam pré-postagens de teste e não chamam `.../postada` nem os
-endpoints HTML. Nunca grave credenciais no repositório.
+Os testes geram **um** token por execução, criam e cancelam pré-postagens de teste e não chamam `.../postada`, a
+suspensão de entrega nem os endpoints HTML. Nunca grave credenciais no repositório.
 
 ## Contribuição, versionamento e licença
 

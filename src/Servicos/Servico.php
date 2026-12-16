@@ -38,6 +38,7 @@ abstract class Servico
      * @param array<string, scalar|list<scalar>|null> $query
      * @param array<mixed>|null                       $json
      * @param list<int>                               $sucesso
+     * @param array<int, string>                      $dicas   texto extra na mensagem de erro, por código HTTP
      */
     protected function chamar(
         string $metodo,
@@ -47,6 +48,7 @@ abstract class Servico
         array $query = [],
         ?array $json = null,
         array $sucesso = [200],
+        array $dicas = [],
     ): RespostaHttp {
         return $this->http->executar(new Requisicao(
             metodo: $metodo,
@@ -56,6 +58,7 @@ abstract class Servico
             query: $query,
             json: $json,
             sucesso: $sucesso,
+            dicas: $dicas,
         ));
     }
 

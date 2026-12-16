@@ -1,0 +1,24 @@
+[
+  {
+    "codigo": "BDE",
+    "status": 1,
+    "descricao": "Objeto entregue ao destinatário",
+    "permiteBloqueio": "N"
+  },
+  {
+    "codigo": "RO",
+    "status": 1,
+    "descricao": "Objeto em transferência - por favor aguarde",
+    "permiteBloqueio": "S"
+  },
+  {
+    "codigo": "blq",
+    "status": "51",
+    "descricao": "Entrega suspensa",
+    "permiteBloqueio": "N"
+  },
+  {
+    "codigo": "XYZ",
+    "status": 9
+  }
+]
